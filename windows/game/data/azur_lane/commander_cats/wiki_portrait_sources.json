@@ -1,0 +1,12 @@
+{
+  "portrait-olaf.png": {
+    "cat_id": "olaf",
+    "url": "https://patchwiki.biligame.com/images/blhx/b/bd/g8uxi73f5bc5oldur3fmi660vir9g0h.png",
+    "source_sha256": "1de5722685aa500da9b9bc19a75866d215fcbd05ff8ab7cf94f04d6713490df9"
+  },
+  "portrait-alexander.png": {
+    "cat_id": "alexander",
+    "url": "https://patchwiki.biligame.com/images/blhx/e/ef/ftbsg6r0li7njxyrxn2uz77ed0xv7nr.png",
+    "source_sha256": "ecdd8564c18cce76ad4300f55908181e144da51566dbbaff8090a0a047a5b9c2"
+  }
+}
