@@ -1,0 +1,17 @@
+.venv/
+build-windows/
+backups/
+input/
+game/user_data/
+game/cache/
+automation/runs/
+automation/runtime/
+automation/reports/
+automation/debug/
+automation/resource/model/
+automation/resource/nickname_samples/
+automation/resource/recognition_samples/
+automation/resource/portraits/
+automation/resource/talent_icons/
+automation/resource/annotated_inventory.tsv
+*.tmp

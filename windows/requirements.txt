@@ -1,0 +1,6 @@
+MaaFw==5.14.0
+opencv-python-headless==4.14.0.94
+numpy==2.5.3
+cmake==3.31.10
+ninja==1.13.2
+ziglang==0.14.1

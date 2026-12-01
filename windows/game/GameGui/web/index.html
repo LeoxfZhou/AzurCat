@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AzurCat 指挥猫助手</title><link rel="stylesheet" href="/style.css"></head><body>
+<header class="app-header"><div><p class="eyebrow">本地指挥猫助手</p><h1>AzurCat</h1><p>鉴定、配队、仓库扫描与改名</p></div><div id="status" class="status">读取本地数据…</div></header>
+<main><section id="page-commander-cats" class="page active">
+    <nav id="cat-nav" class="module-nav"><button data-view="theory" class="active">全图鉴顶配</button><button data-view="inventory">库存鉴定</button><button data-view="pairing">库存配队</button><button data-view="automation">模拟器扫描</button><button data-view="settings">设置</button></nav>
+    <section id="theory" class="cat-view active"><div class="section-title"><div><h2>我的分队全图鉴顶配</h2><p>按已保存的所有分队计算，不受库存限制；使用相同用途权重，不是实际伤害模拟。</p></div></div><div id="team-grid" class="team-grid"></div></section>
+    <section id="inventory" class="cat-view"><div class="section-title"><div><h2>库存鉴定</h2><p>初始天赋评级与编队无关；建议昵称不会自动写入游戏。</p></div><div class="actions"><select id="tier-filter"><option value="">全部档位</option><option>S</option><option>A</option><option>B</option><option>C</option><option>备</option><option>待评</option><option value="固定">固定成长</option></select><button id="rename" class="secondary">查看游戏内改名计划</button><button id="add-open">录入猫</button></div></div><div id="inventory-grid" class="cat-grid"></div></section>
+    <section id="pairing" class="cat-view"><div class="section-title"><div><h2>我的编队方案</h2><p>大世界和主线分别保存；不同方案可以重复用猫、用舰娘。编辑自动保存，天赋等级不随编队改变。</p></div></div><div id="fleet-app"></div></section>
+    <section id="automation" class="cat-view"><div class="section-title"><div><h2>最近一次同步</h2><p>扫描后自动校验并备份入库；有疑问时显示协助步骤。ALAS 运行时不可扫描。</p></div><div class="actions"><button id="scan-resume" class="secondary" disabled>继续上次扫描</button><button id="scan-refresh" class="secondary">刷新结果</button></div></div><form id="device-form" class="card device-form"><label>模拟器 ADB 端口或地址<input id="device-serial" list="connected-devices" placeholder="例如 5556 或 emulator-5556" required><datalist id="connected-devices"></datalist></label><button type="submit">保存模拟器端口</button><span id="device-status" class="note"></span></form><div id="scan-status" class="card">尚未扫描。</div><div id="scan-summary" class="note"></div><details id="talent-reference"><summary>查看天赋名称与 ID 对照</summary><div id="talent-reference-list"></div></details><div id="scan-grid" class="cat-grid"></div><div class="actions"><button id="scan-apply" disabled>备份并按游戏库存重建</button></div><h3>游戏内昵称</h3><div id="rename-plan" class="card">请先完成扫描与复核。</div><div class="actions"><button id="rename-pilot" disabled>单只猫试改名</button><button id="rename-batch" disabled>整批预览后改名</button></div></section>
+    <section id="settings" class="cat-view"><div class="section-title"><div><h2>指挥猫设置</h2><p>真实编队在“库存配队”编辑并自动保存。</p></div></div><div id="settings-warning" class="warning hidden"></div><div class="settings-layout">
+<section class="settings-card"><h3>导出数据</h3><div class="export-options"><label><input type="checkbox" id="export-inventory" checked> 指挥猫库存</label><label><input type="checkbox" id="export-fleets"> 编队与推荐</label></div><label>导出目录<input id="export-directory" placeholder="默认 AzurCat/exports"></label><button id="inventory-export">导出所选数据</button><p id="inventory-export-status" class="note"></p></section>
+<section class="settings-card"><h3>导入 Mac 编队与推荐</h3><input id="fleet-import-file" type="file" accept=".json"><button id="fleet-import-preview">预览导入</button><button id="fleet-import-apply" disabled>确认导入</button><pre id="fleet-import-status" class="note"></pre></section>
+<section class="settings-card"><h3>舰娘 Wiki 图鉴</h3><button id="catalog-refresh">从 Wiki 更新舰娘图鉴</button><button id="catalog-apply" disabled>确认应用图鉴</button><pre id="catalog-status" class="note"></pre></section>
+<section class="settings-card panel web-sync-panel" aria-labelledby="web-sync-title">
+  <h3 id="web-sync-title">Web 同步</h3>
+  <form id="web-sync-form">
+    <label>服务器地址<input id="web-sync-url" type="url" value="https://xyhleo.me" required></label>
+    <label>同步令牌<input id="web-sync-token" type="password" autocomplete="new-password" placeholder="留空保留已保存的令牌"></label>
+    <p class="note">已保存的令牌 <code id="web-sync-token-mask">未设置</code></p>
+    <div class="export-options">
+      <label><input id="web-sync-after-scan" type="checkbox"> 扫描入库后自动同步</label>
+      <label><input id="web-sync-after-train" type="checkbox"> 培养读回后自动同步</label>
+    </div>
+    <div class="actions">
+      <button type="submit" id="web-sync-save" class="secondary" disabled>保存设置</button>
+      <button type="button" id="web-sync-test" class="secondary" disabled>测试连接</button>
+      <button type="button" id="web-sync-push" class="primary" disabled>手动立即同步</button>
+    </div>
+  </form>
+  <p id="web-sync-draft" class="note" role="status"></p>
+  <p id="web-sync-feedback" class="note" role="status"></p>
+  <p id="web-sync-connection" class="note" role="status"></p>
+  <p id="web-sync-activity" class="note" role="status"></p>
+  <p id="web-sync-status" class="badge" role="status">尚未同步</p>
+  <p id="web-sync-other-result" class="note" role="status"></p>
+  <div id="web-sync-guard" class="warning hidden">
+    <p id="web-sync-guard-summary"></p>
+    <button type="button" id="web-sync-review" class="secondary danger">查看防误删提示</button>
+  </div>
+  <dialog id="web-sync-dialog" aria-labelledby="web-sync-dialog-title">
+    <form method="dialog">
+      <div class="dialog-head"><h2 id="web-sync-dialog-title">确认覆盖云端库存</h2></div>
+      <div class="dialog-body">
+        <p id="web-sync-dialog-summary"></p>
+        <p>继续将按本次上传结果替换云端库存。</p>
+      </div>
+      <div class="dialog-actions">
+        <button type="submit" class="secondary" autofocus>取消</button>
+        <button type="button" id="web-sync-force" class="danger">确认强制同步</button>
+      </div>
+    </form>
+  </dialog>
+</section>
+
+
+
+      <div class="explain"><h3>初始天赋分级（独立于当前编队）</h3><p>S极品、A优质、B普通可用、C过渡、备淘汰候选。固定成长单列；未覆盖天赋不能据此淘汰。只评价初始，不考虑后天成果。昵称与筛选使用同一天赋等级，当前队伍数量不改变等级。</p><p>分别评价主力与先锋混编的自动输出／生存、潜艇、低耗、航速、防潜、雷击专项以及四种阵营变体，取最佳等级。S和双关键彩的A级猫会提示保留，暂时不用也不会降级。X为有效特殊权重，Y为有效普通点（成长等级×场景权重）。火权重2，适用的一发／王牌／狼1.5，命运等按场景1或0.5；水雷魂在自动混编计普通1点，在雷击专项计特殊1.5。不计算不适用天赋。</p><p>S：至少2项关键特殊且X≥3、Y≥1，或至少1项关键特殊且X≥1.5、Y≥3。A：关键特殊且X≥2.5，或X≥1.5且Y≥2，或X≥1且Y≥3。B：X≥1且Y≥1，或X≥2，或Y≥3。C：X&gt;0或Y≥1，其余为备；存在未覆盖用途时备改为待评。这些是可审计的筛选权重，不是出率或精确增伤。</p><p>已有培养模板仅作参考，不能决定天赋等级。缺少完全匹配排行的路线不再借用其他路线的k值。<code>k%=(k1/k2-1)×100%</code>不是天赋概率。模板替换建议只针对该模板，不表示混搭初始天赋无价值。</p><h3>实际舰队推荐</h3><p>根据所选舰娘的舰种、阵营和队伍用途，动态选择最多5个成长链、6个后续点内可达的目标。只允许学习本猫阵营的阵营指挥天赋；固定猫专有天赋不加入随机候选。保留、学习、升级、替换分别显示。</p><p>推荐分是用途权重×等级×受益人数占比的总和，加上最多2分的稳定技能模板适配项。火4，一发／王牌／狼3，命运2；魂在雷击用途3否则1.5；风在速刷4否则0.5；林／山／奇迹在生存3否则1；见敌1；普通通常1、观测0.75，防御／防潜／雷击会随用途调整。它不是增伤百分比，不与天赋X/Y混用。</p><p>技能项只使用稳定模板、遵守职位与场景；条件技能不假定全触发。未模拟具体装备、舰娘技能和敌人，不能宣称全局数学最优。先照顾队伍覆盖，再根据数字弱优先级交换已分配的猫：编号小的优先，只有受影响两队推荐分损失不超过5%时才交换，且保留全方案初始总分的95%以上。不是实际伤害差距；同方案不重复猫和舰娘，不同方案允许复用。</p><h3>数据来源</h3><p>WIKI事实资料；2020—2022年坐看云起i攻略作为场景筛选观点；旧排行仅用于相同目标组合。当前未引入完整舰队伤害模拟。</p><p id="data-counts"></p><button id="wiki-refresh" type="button">更新指挥猫资料与图片</button><div id="wiki-result" class="note"></div></div>
+    </div></section>
+  </section>
+
+  </main><dialog id="cat-dialog"><form id="cat-form" novalidate><div class="dialog-head"><h2 id="dialog-title">录入库存猫</h2><button type="button" id="dialog-close" class="icon" aria-label="关闭">×</button></div><input type="hidden" id="edit-id"><div class="dialog-body"><label>猫种<select id="cat-id" required></select></label><label>系统将生成的昵称<input id="nickname-preview" readonly value="等待选择合法天赋"></label><div id="assessment-preview" class="preview-box">选择合法的初始天赋后显示鉴定预览。</div><div class="talent-heading"><div><b>初始天赋</b><small>特殊天赋可多选；普通天赋每条成长链选择一个等级。</small></div><input id="talent-search" type="search" placeholder="搜索天赋名称"></div><div id="fixed-talents" class="fixed-talents hidden"></div><div id="talent-picker"><h3>特殊天赋</h3><div id="special-talents" class="talent-grid"></div><h3>普通天赋成长链</h3><div id="normal-talents" class="normal-grid"></div></div><div id="selected-summary" class="selected-summary">已选：无</div><div id="structure-help" class="validation-message">请选择初始天赋。</div><div id="pool-warning" class="warning hidden"></div></div><div class="dialog-actions"><button type="button" id="dialog-cancel" class="secondary">取消</button><button type="submit" id="save-cat" disabled>保存</button></div></form></dialog><dialog id="scan-image-dialog"><div class="dialog-head"><h2>扫描证据截图</h2><button type="button" id="scan-image-close" class="icon">×</button></div><img id="scan-image" alt="游戏扫描截图" class="scan-image"></dialog><dialog id="rename-dialog"><div class="dialog-head"><h2 id="rename-dialog-title">游戏内改名预览</h2><button type="button" id="rename-dialog-close" class="icon">×</button></div><div class="dialog-body"><p id="rename-dialog-note" class="warning"></p><div id="rename-dialog-list" class="rename-list"></div></div><div class="dialog-actions"><button type="button" id="rename-dialog-cancel" class="secondary">取消</button><button type="button" id="rename-dialog-confirm">确认在游戏内改名</button></div></dialog><script src="/training_plan.js"></script><script src="/app.js"></script><script src="/fleet_plans.js"></script><script src="/sync.js"></script><script src="/tasks.js"></script></body></html>

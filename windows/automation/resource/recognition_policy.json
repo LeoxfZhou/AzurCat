@@ -1,0 +1,13 @@
+{
+  "version": 4,
+  "avatar_min_score": 0.82,
+  "avatar_min_margin": 0.035,
+  "portrait_min_inliers": 20,
+  "portrait_min_margin": 10,
+  "release_validated": true,
+  "unspent_points_rule_verified": true,
+  "unspent_points_rule_source": "user_confirmed_2026-09-28: ordinary cats only have reset after spending talent points; fixed-route cats use locked growth entries",
+  "calibration_status": "validated_current_cn_1280x720_inventory_20261004",
+  "validation_report": "automation/reports/acceptance-20261004.json",
+  "reference": "https://wiki.biligame.com/blhx/指挥喵"
+}
